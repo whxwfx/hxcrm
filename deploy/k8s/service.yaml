@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: hxgoai
+  namespace: hxgoai
+  labels: { app: hxgoai }
+spec:
+  selector: { app: hxgoai }
+  ports:
+    - { name: http, port: 80, targetPort: http }
+---
+# 指标不经过 Ingress，只允许 Prometheus 访问（见 networkpolicy.yaml）
+apiVersion: v1
+kind: Service
+metadata:
+  name: hxgoai-metrics
+  namespace: hxgoai
+  labels: { app: hxgoai, role: metrics }
+spec:
+  selector: { app: hxgoai }
+  ports:
+    - { name: metrics, port: 9090, targetPort: metrics }

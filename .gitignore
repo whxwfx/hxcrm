@@ -1,0 +1,183 @@
+# ============================================
+# IDE 和编辑器文件
+# ============================================
+.idea/
+.vscode/
+.cursor/
+.history/
+*.swp
+*.swo
+*~
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# ============================================
+# 敏感文件和密钥
+# ============================================
+# 运行配置（config/data）不入库，示例文件保留
+config/data/*
+!config/data/*.example.yaml
+config/keys/
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.cer
+*.jks
+*.keystore
+*.env
+.env.local
+.env.*.local
+*.secret
+*.token
+.envrc
+.direnv/
+local.properties
+
+# ============================================
+# 日志文件
+# ============================================
+logs/
+*.log
+*.log.*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ============================================
+# 数据库文件
+# ============================================
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sql.bak
+*.dump.sql
+
+# ============================================
+# 构建产物和可执行文件
+# ============================================
+*.exe
+*.dll
+*.so
+*.dylib
+*.bin
+dist/
+dist-ssr/
+build/
+out/
+/bin/
+# README: go build -o app .
+/app
+__debug_bin*
+*.test
+*.out
+*.exe~
+
+# cmd/app 只保留 Go 源码；二进制（chat / chat-mac）和本地库不入库
+/cmd/app/*
+!/cmd/app/*.go
+
+# 本地联调服务编译出的二进制
+test_wechat_pay_server
+test_wechat_oauth_server
+test_github_oauth_server
+wepay_server
+
+# ============================================
+# 依赖和包管理
+# ============================================
+node_modules/
+**/node_modules/
+vendor/
+go.sum.bak
+*.mod.bak
+
+# ============================================
+# 前端
+# ============================================
+# frontend/web 与主仓库一起提交，依赖和构建产物由 frontend/web/.gitignore 处理
+# HarmonyOS（frontend/harmony）
+oh_modules/
+.hvigor/
+.cxx
+*.hap
+*.har
+*.hsp
+
+# ============================================
+# 上传和静态文件
+# ============================================
+upload/
+uploads/
+static/uploads/
+temp/
+tmp/
+*.tmp
+
+# ============================================
+# 缓存文件
+# ============================================
+.cache/
+*.cache
+.parcel-cache/
+.next/
+.nuxt/
+.vuepress/dist/
+.turbo/
+.eslintcache
+*.tsbuildinfo
+
+# ============================================
+# 测试和覆盖率
+# ============================================
+coverage/
+*.cover
+*.coverprofile
+.nyc_output/
+coverage.out
+coverage-final.json
+
+# ============================================
+# 项目特定
+# ============================================
+# 仓库根目录的运行时数据；不要写成 data/，否则会误伤 config/data
+/data/
+# 生成的 Swagger 文档（docs/docs.go 随代码提交）
+docs/swagger.json
+docs/swagger.yaml
+# make stats-save 的输出
+PROJECT_STATS.md
+# 前端归档和解压出来的参考包，不是源码
+*.zip
+/pkg-llm */
+
+# ============================================
+# 其他临时文件
+# ============================================
+*.bak
+*.backup
+*.old
+*.orig
+*.rej
+.#*
+
+# Qoder IDE 本地缓存（规则除外由 IDE 管理）
+.qoder/
+# 旧 RBAC 归档示例，不纳入版本管理
+归档/

@@ -1,0 +1,49 @@
+groups:
+  - name: hxgoai
+    rules:
+      - alert: HxgoaiTargetDown
+        expr: up{job="hxgoai"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: hxgoai 指标目标不可达
+
+      - alert: HxgoaiJobFailures
+        expr: increase(iam_job_runs_total{result="error"}[10m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 后台任务出现失败
+
+      - alert: HxgoaiSessionDegraded
+        expr: increase(iam_session_degraded_total[10m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 会话校验退回数据库
+
+      - alert: HxgoaiRefreshReuse
+        expr: increase(iam_refresh_reuse_total[10m]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: 检测到刷新令牌重用
+
+      - alert: HxgoaiDBPoolWait
+        expr: increase(go_sql_wait_count_total[5m]) > 50
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: 数据库连接池出现等待
+
+      - alert: HxgoaiAuthzSnapshotDivergence
+        expr: max(iam_authz_snapshot_version) - min(iam_authz_snapshot_version) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 实例间授权快照版本不一致

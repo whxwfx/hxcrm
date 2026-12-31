@@ -1,0 +1,39 @@
+local.file_match "app" {
+  path_targets = [
+    { __path__ = "/var/log/hxgoai/app-*.log", job = "hxgoai" },
+    { __path__ = "/var/log/hxgoai/app.events-*.jsonl", job = "hxgoai-events" },
+  ]
+}
+
+loki.source.file "app" {
+  targets    = local.file_match.app.targets
+  forward_to = [loki.process.app.receiver]
+}
+
+loki.process "app" {
+  stage.json {
+    expressions = {
+      level = "level",
+    }
+  }
+
+  stage.labels {
+    values = {
+      level = "",
+    }
+  }
+
+  stage.static_labels {
+    values = {
+      service = "hxgoai",
+    }
+  }
+
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

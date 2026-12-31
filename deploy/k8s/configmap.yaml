@@ -1,0 +1,44 @@
+# 非密钥配置。密钥放在 Secret（见 secret.example.yaml）。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hxgoai-config
+  namespace: hxgoai
+data:
+  SERVER_HOST: "0.0.0.0"
+  SERVER_PORT: "8080"
+  SERVER_MODE: release
+  SERVER_SHUTDOWN_TIMEOUT: 30s
+  # 只填 Ingress 控制器地址，配错会让网络绑定和风险信号失效
+  SERVER_TRUSTED_PROXIES: 10.0.0.0/8
+  CACHE_ENABLED: redis
+  CACHE_HOST: redis.hxgoai.svc
+  CACHE_PORT: "6379"
+  CACHE_TLS: "true"
+  CACHE_DB: "0"
+  MQ_URL: memory
+  LOGGER_LEVEL: info
+  LOGGER_ENCODING: json
+  LOGGER_OUTPUT_PATHS: ../../logs/app.log
+  AUTH_HTTP_ENABLED: "true"
+  TOKEN_ISSUER: https://iam.example.com
+  TOKEN_AUDIENCE: iam-api
+  WEB_ALLOWED_ORIGINS: https://app.example.com
+  WEB_URL: https://app.example.com
+  WEBAUTHN_RPID: example.com
+  WEBAUTHN_NAME: HXGOAI
+  WEBAUTHN_ORIGINS: https://app.example.com
+  SMTP_ADDR: smtp.example.com:587
+  SMTP_FROM: "HXGOAI <no-reply@example.com>"
+  SMTP_MODE: starttls
+  SEAL_KEY_ID: seal-1
+  WORM_ENDPOINT: minio.example.com:9000
+  WORM_BUCKET: hxgoai-security-log
+  WORM_USE_SSL: "true"
+  OIDC_ENABLED: "true"
+  OIDC_LOGIN_URL: https://app.example.com/user/login
+  OIDC_CONSENT_URL: https://app.example.com/user/consent
+  OIDC_LOGOUT_URL: https://app.example.com/user/logout
+  # 容器内按内存限制设置。峰值内存 = 并发数 × 64 MiB（4 × 64 MiB = 256 MiB）
+  PASSWORD_ARGON2_CONCURRENCY: "4"
+  METRICS_ADDR: 0.0.0.0:9090

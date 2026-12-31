@@ -1,0 +1,32 @@
+# 每次滚动升级前执行。迁移是幂等的。迁移角色和应用角色可以分开：把迁移 DSN 放进单独的 Secret。
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: hxgoai-migrate
+  namespace: hxgoai
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: migrate
+          image: registry.example.com/hxgoai:latest
+          command: ["./migrate"]
+          envFrom:
+            - secretRef: { name: hxgoai-secrets }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 100m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: tmp, emptyDir: {} }

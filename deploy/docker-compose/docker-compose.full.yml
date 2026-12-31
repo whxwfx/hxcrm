@@ -1,0 +1,152 @@
+# 完整版：后端 + PostgreSQL + Redis + RabbitMQ + 前端
+#
+# 使用:
+#   cp config.full.env.example config.full.env
+#   按需修改 config.full.env
+#   docker compose -f docker-compose.full.yml up -d --build
+#
+# 在同级目录 .env 中设置独立强密码，包括 REDIS_PASSWORD
+#   POSTGRES_PASSWORD=your_password
+#   RABBITMQ_DEFAULT_PASS=your_password
+#   HTTP_PORT=80
+
+name: hxgoai
+
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    image: hxgoai-app:latest
+    container_name: hxgoai-app
+    restart: unless-stopped
+    stop_grace_period: 45s
+    mem_limit: 1g
+    cpus: 2.0
+    environment:
+      TZ: Asia/Shanghai
+      SERVER_PORT: "8080"
+      SERVER_TRUSTED_PROXIES: "${HXGOAI_NGINX_IP:-172.30.91.10}"
+      DATABASE_DSN: "postgres://hxgoai:${POSTGRES_PASSWORD:?required}@postgres:5432/hxgoai?sslmode=disable"
+      CACHE_PASSWORD: "${REDIS_PASSWORD:?required}"
+      MQ_URL: "amqp://${RABBITMQ_DEFAULT_USER:-admin}:${RABBITMQ_DEFAULT_PASS:?required}@rabbitmq:5672/"
+    command: ["../../config/data"]
+    volumes:
+      - ./config.full.env:/app/config/data/config.env:ro
+      - app-logs:/app/logs
+      - app-uploads:/app/uploads
+    expose:
+      - "8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 40s
+    networks:
+      - hxgoai
+
+  postgres:
+    image: postgres:16
+    container_name: hxgoai-postgres
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      POSTGRES_USER: hxgoai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: hxgoai
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    # 如需从宿主机访问数据库，取消以下注释:
+    # ports:
+    #   - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hxgoai -d hxgoai"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks:
+      - hxgoai
+
+  redis:
+    image: redis:7-alpine
+    container_name: hxgoai-redis
+    restart: unless-stopped
+    environment:
+      REDISCLI_AUTH: "${REDIS_PASSWORD:?required}"
+    command: ["sh", "-c", 'exec redis-server --appendonly yes --requirepass "$$REDISCLI_AUTH"']
+    volumes:
+      - redis-data:/data
+    # 如需从宿主机访问 Redis，取消以下注释:
+    # ports:
+    #   - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - hxgoai
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: hxgoai-rabbitmq
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-admin}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?required}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    # 管理界面 15672 如需从宿主机访问，取消以下注释:
+    # ports:
+    #   - "5672:5672"
+    #   - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - hxgoai
+
+  nginx:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/frontend.Dockerfile
+    image: hxgoai-web:latest
+    container_name: hxgoai-nginx
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      hxgoai:
+        ipv4_address: "${HXGOAI_NGINX_IP:-172.30.91.10}"
+
+volumes:
+  app-logs:
+  postgres-data:
+  redis-data:
+  rabbitmq-data:
+  app-uploads:
+
+networks:
+  hxgoai:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: "${HXGOAI_SUBNET:-172.30.91.0/24}"

@@ -1,0 +1,43 @@
+name: backend
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: pgtest_only_ci
+          POSTGRES_DB: iamtest
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d iamtest"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: check documentation paths
+        run: python3 ./scripts/check_doc_paths.py
+      - name: gofmt
+        run: |
+          files=$(gofmt -l cmd config internal pkg test migrations)
+          if [ -n "$files" ]; then
+            echo "$files"
+            exit 1
+          fi
+      - name: go vet
+        run: go vet -mod=readonly ./cmd/... ./config/... ./internal/... ./pkg/... ./test/... ./migrations/...
+      - name: test backend
+        env:
+          IAM_TEST_DSN: postgres://postgres:pgtest_only_ci@127.0.0.1:5432/iamtest?sslmode=disable
+        run: ./scripts/test-backend.sh --with-db --race

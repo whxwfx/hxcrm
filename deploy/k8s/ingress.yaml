@@ -1,0 +1,69 @@
+# ingress-nginx 按 Ingress 限流。敏感接口单独限流，只有文件上传路径允许更大的请求体。
+# ingress-nginx 不要信任客户端传来的 X-Forwarded-For（默认 use-forwarded-headers: "false"），
+# 它的 Pod 地址必须写进 SERVER_TRUSTED_PROXIES。
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hxgoai-sensitive
+  namespace: hxgoai
+  annotations:
+    nginx.ingress.kubernetes.io/limit-rpm: "10"
+    nginx.ingress.kubernetes.io/limit-burst-multiplier: "3"
+    nginx.ingress.kubernetes.io/proxy-body-size: 1m
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [iam.example.com]
+      secretName: hxgoai-tls
+  rules:
+    - host: iam.example.com
+      http:
+        paths:
+          - { path: /api/v1/auth/login, pathType: Exact, backend: { service: { name: hxgoai, port: { name: http } } } }
+          - { path: /api/v1/auth/register, pathType: Exact, backend: { service: { name: hxgoai, port: { name: http } } } }
+          - { path: /api/v1/auth/password, pathType: Prefix, backend: { service: { name: hxgoai, port: { name: http } } } }
+          - { path: /api/v1/auth/mfa-recovery, pathType: Prefix, backend: { service: { name: hxgoai, port: { name: http } } } }
+          - { path: /api/v1/auth/contacts/confirm, pathType: Exact, backend: { service: { name: hxgoai, port: { name: http } } } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hxgoai-general
+  namespace: hxgoai
+  annotations:
+    nginx.ingress.kubernetes.io/limit-rpm: "600"
+    nginx.ingress.kubernetes.io/limit-burst-multiplier: "2"
+    nginx.ingress.kubernetes.io/proxy-body-size: 1m
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [iam.example.com]
+      secretName: hxgoai-tls
+  rules:
+    - host: iam.example.com
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: hxgoai, port: { name: http } } } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hxgoai-files
+  namespace: hxgoai
+  annotations:
+    nginx.ingress.kubernetes.io/limit-rpm: "600"
+    nginx.ingress.kubernetes.io/limit-burst-multiplier: "2"
+    nginx.ingress.kubernetes.io/proxy-body-size: 16m
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [iam.example.com]
+      secretName: hxgoai-tls
+  rules:
+    - host: iam.example.com
+      http:
+        paths:
+          - { path: /api/v1/admin/files, pathType: Exact, backend: { service: { name: hxgoai, port: { name: http } } } }

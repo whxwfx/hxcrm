@@ -1,0 +1,4502 @@
+basePath: /api/v1
+definitions:
+  entity.APIKey:
+    properties:
+      allowed_cidrs:
+        description: 逗号分隔; 空 = 不限来源 IP
+        type: string
+      created_at:
+        type: string
+      created_by:
+        type: string
+      expires_at:
+        type: string
+      id:
+        type: integer
+      last_used_at:
+        type: string
+      name:
+        type: string
+      prefix:
+        type: string
+      revoked_at:
+        type: string
+      tenant_id:
+        type: integer
+      user_id:
+        description: 所属服务账号
+        type: string
+    type: object
+  entity.RoleGrant:
+    properties:
+      created_at:
+        type: string
+      expires_at:
+        type: string
+      granted_by:
+        type: string
+      id:
+        type: integer
+      role_code:
+        type: string
+      source:
+        description: direct | request
+        type: string
+      tenant_id:
+        type: integer
+      user_id:
+        type: string
+    type: object
+  entity.Tenant:
+    properties:
+      code:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      mfa_required:
+        description: '租户强制: 权限变更要求已绑定 MFA 且近期验证过'
+        type: boolean
+      name:
+        type: string
+      plan_id:
+        description: 套餐, 0 = 不限制
+        type: integer
+      status:
+        description: 1启用 0停用
+        type: integer
+    type: object
+  entity.User:
+    properties:
+      created_at:
+        type: string
+      display_name:
+        type: string
+      email:
+        description: 仅展示, 绝不用于认证或账号关联
+        type: string
+      id:
+        type: string
+      kind:
+        description: user | service
+        type: string
+      must_change_password:
+        description: MustChangePassword 管理员重置密码后置位, 本人改密后清除; 前端据此强制改密引导。
+        type: boolean
+      status:
+        description: 1启用 0停用
+        type: integer
+      updated_at:
+        type: string
+      username:
+        type: string
+    type: object
+  request.AddMemberParams:
+    properties:
+      dept_id:
+        type: integer
+      username:
+        type: string
+    required:
+    - username
+    type: object
+  request.ChangePasswordParams:
+    properties:
+      new_password:
+        maxLength: 72
+        minLength: 6
+        type: string
+      old_password:
+        type: string
+    required:
+    - new_password
+    - old_password
+    type: object
+  request.ConflictParams:
+    properties:
+      role_a:
+        type: string
+      role_b:
+        type: string
+    required:
+    - role_a
+    - role_b
+    type: object
+  request.CreateAPIKeyParams:
+    properties:
+      allowed_cidrs:
+        items:
+          type: string
+        type: array
+      expires_in_days:
+        type: integer
+      name:
+        maxLength: 64
+        type: string
+    required:
+    - name
+    type: object
+  request.CreateDeptParams:
+    properties:
+      name:
+        type: string
+      parent_id:
+        type: integer
+    required:
+    - name
+    type: object
+  request.CreateGrantParams:
+    properties:
+      expires_at:
+        type: string
+      role:
+        type: string
+      user_id:
+        type: string
+    required:
+    - role
+    - user_id
+    type: object
+  request.CreateMenuParams:
+    properties:
+      component:
+        type: string
+      icon:
+        type: string
+      name:
+        type: string
+      parent_id:
+        type: integer
+      path:
+        type: string
+      perm:
+        type: string
+      sort:
+        type: integer
+      type:
+        enum:
+        - 1
+        - 2
+        - 3
+        type: integer
+      visible:
+        description: 省略 = 可见
+        type: boolean
+    required:
+    - name
+    - type
+    type: object
+  request.CreatePlanParams:
+    properties:
+      code:
+        type: string
+      name:
+        type: string
+    required:
+    - code
+    - name
+    type: object
+  request.CreateRequestParams:
+    properties:
+      hours:
+        type: integer
+      reason:
+        maxLength: 255
+        type: string
+      role:
+        type: string
+    required:
+    - hours
+    - reason
+    - role
+    type: object
+  request.CreateRoleParams:
+    properties:
+      code:
+        type: string
+      data_scope:
+        type: integer
+      max_members:
+        type: integer
+      name:
+        type: string
+      parent:
+        type: string
+      requestable:
+        type: boolean
+    required:
+    - code
+    - name
+    type: object
+  request.CreateServiceAccountParams:
+    properties:
+      dept_id:
+        type: integer
+      name:
+        type: string
+      roles:
+        items:
+          type: string
+        type: array
+    required:
+    - name
+    type: object
+  request.CreateTenantParams:
+    properties:
+      admin_username:
+        type: string
+      code:
+        maxLength: 64
+        minLength: 2
+        type: string
+      name:
+        type: string
+      plan_id:
+        type: integer
+    required:
+    - admin_username
+    - code
+    - name
+    type: object
+  request.CreateUserParams:
+    properties:
+      dept_id:
+        type: integer
+      password:
+        maxLength: 72
+        minLength: 6
+        type: string
+      roles:
+        items:
+          type: string
+        type: array
+      username:
+        maxLength: 64
+        minLength: 3
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  request.DecideRequestParams:
+    properties:
+      note:
+        type: string
+    type: object
+  request.DictItemBody:
+    properties:
+      disabled:
+        type: boolean
+      is_default:
+        type: boolean
+      label:
+        type: string
+      remark:
+        type: string
+      sort:
+        type: integer
+      value:
+        type: string
+    type: object
+  request.DictTypeBody:
+    properties:
+      code:
+        type: string
+      disabled:
+        type: boolean
+      name:
+        type: string
+      remark:
+        type: string
+      sort:
+        type: integer
+    type: object
+  request.IDsParams:
+    properties:
+      ids:
+        items:
+          type: integer
+        type: array
+    type: object
+  request.LoginParams:
+    properties:
+      device_token:
+        description: '可选: 受信任设备令牌, 已绑定 MFA 的账号出示有效令牌可跳过第二步'
+        type: string
+      password:
+        type: string
+      tenant:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  request.ParamBody:
+    properties:
+      code:
+        type: string
+      disabled:
+        type: boolean
+      name:
+        type: string
+      remark:
+        type: string
+      sort:
+        type: integer
+      value:
+        type: string
+    type: object
+  request.RegisterParams:
+    properties:
+      password:
+        maxLength: 72
+        minLength: 6
+        type: string
+      username:
+        maxLength: 64
+        minLength: 3
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  request.RoleDataScopeParams:
+    properties:
+      dept_ids:
+        items:
+          type: integer
+        type: array
+      scope:
+        type: integer
+    required:
+    - scope
+    type: object
+  request.RoleLimitsParams:
+    properties:
+      max_members:
+        type: integer
+    required:
+    - max_members
+    type: object
+  request.RoleRequestableParams:
+    properties:
+      requestable:
+        type: boolean
+    required:
+    - requestable
+    type: object
+  request.SetMemberDeptParams:
+    properties:
+      dept_id:
+        type: integer
+    required:
+    - dept_id
+    type: object
+  request.SetRoleFieldsParams:
+    properties:
+      resource:
+        type: string
+      rules:
+        items:
+          $ref: '#/definitions/spec.FieldRuleInput'
+        type: array
+    required:
+    - resource
+    type: object
+  request.SetStatusParams:
+    properties:
+      status:
+        enum:
+        - 0
+        - 1
+        type: integer
+    required:
+    - status
+    type: object
+  request.SetUserRolesParams:
+    properties:
+      roles:
+        items:
+          type: string
+        type: array
+    type: object
+  request.SwitchTenantParams:
+    properties:
+      tenant_id:
+        type: integer
+    required:
+    - tenant_id
+    type: object
+  request.TenantPlanParams:
+    properties:
+      plan_id:
+        type: integer
+    required:
+    - plan_id
+    type: object
+  request.UpdateAPIParams:
+    properties:
+      desc:
+        type: string
+      group:
+        type: string
+    type: object
+  request.UpdateDeptParams:
+    properties:
+      name:
+        type: string
+      parent_id:
+        type: integer
+    type: object
+  request.UpdateMenuParams:
+    properties:
+      component:
+        type: string
+      icon:
+        type: string
+      name:
+        type: string
+      parent_id:
+        type: integer
+      path:
+        type: string
+      perm:
+        type: string
+      sort:
+        type: integer
+      type:
+        type: integer
+      visible:
+        type: boolean
+    type: object
+  request.UpdateProfileParams:
+    properties:
+      address:
+        description: 街道地址
+        type: string
+      age:
+        description: 年龄
+        type: integer
+      bloodType:
+        description: 血型
+        type: string
+      country:
+        description: 国家/地区
+        type: string
+      ethnicity:
+        description: 民族
+        type: string
+      gender:
+        description: 性别
+        type: string
+      height:
+        description: 身高
+        type: integer
+      signature:
+        description: 个人签名
+        type: string
+      weight:
+        description: 体重
+        type: integer
+    type: object
+  request.UpdateRoleParams:
+    properties:
+      name:
+        type: string
+      parent:
+        type: string
+    type: object
+  request.UpdateTenantParams:
+    properties:
+      name:
+        type: string
+      status:
+        type: integer
+    type: object
+  response.API:
+    properties:
+      desc:
+        type: string
+      group:
+        type: string
+      id:
+        type: integer
+      method:
+        type: string
+      path:
+        type: string
+    type: object
+  response.APIKey:
+    properties:
+      allowed_cidrs:
+        type: string
+      created_at:
+        type: string
+      created_by:
+        type: string
+      expires_at:
+        type: string
+      id:
+        type: integer
+      last_used_at:
+        type: string
+      name:
+        type: string
+      prefix:
+        type: string
+      revoked_at:
+        type: string
+      tenant_id:
+        type: integer
+      user_id:
+        type: string
+    type: object
+  response.AccessRequest:
+    properties:
+      created_at:
+        type: string
+      decided_at:
+        type: string
+      decided_by:
+        type: string
+      hours:
+        type: integer
+      id:
+        type: integer
+      note:
+        type: string
+      reason:
+        type: string
+      role_code:
+        type: string
+      status:
+        description: pending | approved | rejected | cancelled
+        type: string
+      tenant_id:
+        type: integer
+      user_id:
+        type: string
+    type: object
+  response.AuditLog:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      ip:
+        type: string
+      method:
+        type: string
+      path:
+        type: string
+      route:
+        type: string
+      status:
+        type: integer
+      tenant_id:
+        type: integer
+      user_id:
+        type: string
+    type: object
+  response.Dept:
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+      parent_id:
+        type: integer
+      path:
+        type: string
+      tenant_id:
+        type: integer
+    type: object
+  response.DictItem:
+    properties:
+      created_at:
+        type: string
+      disabled:
+        type: boolean
+      id:
+        type: integer
+      is_default:
+        type: boolean
+      label:
+        type: string
+      remark:
+        type: string
+      sort:
+        type: integer
+      type_id:
+        type: integer
+      updated_at:
+        type: string
+      value:
+        type: string
+    type: object
+  response.DictType:
+    properties:
+      code:
+        type: string
+      created_at:
+        type: string
+      disabled:
+        type: boolean
+      id:
+        type: integer
+      name:
+        type: string
+      remark:
+        type: string
+      sort:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  response.FieldRule:
+    properties:
+      field:
+        type: string
+      id:
+        type: integer
+      mask:
+        type: string
+      mode:
+        description: show | mask | hide
+        type: string
+      resource:
+        type: string
+    type: object
+  response.ListPage-response_OperationRecord:
+    properties:
+      isHasMore:
+        type: boolean
+      isHasPrev:
+        type: boolean
+      items:
+        items:
+          $ref: '#/definitions/response.OperationRecord'
+        type: array
+      page:
+        type: integer
+      pageSize:
+        type: integer
+      total:
+        type: integer
+    type: object
+  response.Menu:
+    properties:
+      component:
+        type: string
+      icon:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      parent_id:
+        type: integer
+      path:
+        type: string
+      perm:
+        type: string
+      sort:
+        type: integer
+      tenant_id:
+        type: integer
+      type:
+        description: 1目录 2菜单 3按钮
+        type: integer
+      visible:
+        type: boolean
+    type: object
+  response.OperationRecord:
+    properties:
+      category:
+        type: string
+      createdAt:
+        type: string
+      errorMessage:
+        type: string
+      id:
+        type: string
+      ipAddress:
+        type: string
+      latencyMs:
+        type: integer
+      method:
+        type: string
+      operationType:
+        type: string
+      path:
+        type: string
+      requestBody:
+        type: string
+      responseBody:
+        type: string
+      status:
+        type: integer
+      userAgent:
+        type: string
+      userID:
+        type: string
+    type: object
+  response.Param:
+    properties:
+      code:
+        type: string
+      created_at:
+        type: string
+      disabled:
+        type: boolean
+      id:
+        type: integer
+      name:
+        type: string
+      remark:
+        type: string
+      sort:
+        type: integer
+      updated_at:
+        type: string
+      value:
+        type: string
+    type: object
+  response.ParamValue:
+    properties:
+      code:
+        type: string
+      value:
+        type: string
+    type: object
+  response.Plan:
+    properties:
+      code:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+    type: object
+  response.ProfileDetail:
+    properties:
+      address:
+        type: string
+      age:
+        type: integer
+      bloodType:
+        type: string
+      country:
+        type: string
+      createdAt:
+        type: string
+      ethnicity:
+        type: string
+      gender:
+        type: string
+      height:
+        type: integer
+      id:
+        type: string
+      signature:
+        type: string
+      updatedAt:
+        type: string
+      userID:
+        type: string
+      username:
+        type: string
+      weight:
+        type: integer
+    type: object
+  response.Response-any:
+    properties:
+      code:
+        type: integer
+      data: {}
+      message:
+        type: string
+    type: object
+  response.Response-array_array_string:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          items:
+            type: string
+          type: array
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_response_API:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/response.API'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_response_APIKey:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/response.APIKey'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_response_AccessRequest:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/response.AccessRequest'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_response_AuditLog:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/response.AuditLog'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_response_Dept:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/response.Dept'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_response_DictItem:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/response.DictItem'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_response_DictType:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/response.DictType'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_response_FieldRule:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/response.FieldRule'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_response_Menu:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/response.Menu'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_response_Param:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/response.Param'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_response_Plan:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/response.Plan'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_response_Role:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/response.Role'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_response_RoleConflict:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/response.RoleConflict'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_response_RoleGrant:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/response.RoleGrant'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_response_Tenant:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/response.Tenant'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_spec_AccessReviewRow:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/spec.AccessReviewRow'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_spec_ExternalIdentityView:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/spec.ExternalIdentityView'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_spec_IdentityProviderView:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/spec.IdentityProviderView'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_spec_MemberView:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/spec.MemberView'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_spec_SSOProviderView:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/spec.SSOProviderView'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_spec_SessionView:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/spec.SessionView'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_spec_TrustedDeviceView:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/spec.TrustedDeviceView'
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-array_uint:
+    properties:
+      code:
+        type: integer
+      data:
+        items:
+          type: integer
+        type: array
+      message:
+        type: string
+    type: object
+  response.Response-response_AccessRequest:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/response.AccessRequest'
+      message:
+        type: string
+    type: object
+  response.Response-response_Dept:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/response.Dept'
+      message:
+        type: string
+    type: object
+  response.Response-response_DictItem:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/response.DictItem'
+      message:
+        type: string
+    type: object
+  response.Response-response_DictType:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/response.DictType'
+      message:
+        type: string
+    type: object
+  response.Response-response_ListPage-response_OperationRecord:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/response.ListPage-response_OperationRecord'
+      message:
+        type: string
+    type: object
+  response.Response-response_Menu:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/response.Menu'
+      message:
+        type: string
+    type: object
+  response.Response-response_Param:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/response.Param'
+      message:
+        type: string
+    type: object
+  response.Response-response_ParamValue:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/response.ParamValue'
+      message:
+        type: string
+    type: object
+  response.Response-response_Plan:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/response.Plan'
+      message:
+        type: string
+    type: object
+  response.Response-response_ProfileDetail:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/response.ProfileDetail'
+      message:
+        type: string
+    type: object
+  response.Response-response_Role:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/response.Role'
+      message:
+        type: string
+    type: object
+  response.Response-response_RoleConflict:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/response.RoleConflict'
+      message:
+        type: string
+    type: object
+  response.Response-response_RoleGrant:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/response.RoleGrant'
+      message:
+        type: string
+    type: object
+  response.Response-response_Tenant:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/response.Tenant'
+      message:
+        type: string
+    type: object
+  response.Response-response_User:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/response.User'
+      message:
+        type: string
+    type: object
+  response.Response-spec_APIKeyCreateView:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/spec.APIKeyCreateView'
+      message:
+        type: string
+    type: object
+  response.Response-spec_ExplainView:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/spec.ExplainView'
+      message:
+        type: string
+    type: object
+  response.Response-spec_IdentityProviderView:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/spec.IdentityProviderView'
+      message:
+        type: string
+    type: object
+  response.Response-spec_LinkTicketView:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/spec.LinkTicketView'
+      message:
+        type: string
+    type: object
+  response.Response-spec_LoginView:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/spec.LoginView'
+      message:
+        type: string
+    type: object
+  response.Response-spec_MFAConfirmView:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/spec.MFAConfirmView'
+      message:
+        type: string
+    type: object
+  response.Response-spec_MFAEnrollView:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/spec.MFAEnrollView'
+      message:
+        type: string
+    type: object
+  response.Response-spec_MFARecoveryCodesView:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/spec.MFARecoveryCodesView'
+      message:
+        type: string
+    type: object
+  response.Response-spec_MFAStatusView:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/spec.MFAStatusView'
+      message:
+        type: string
+    type: object
+  response.Response-spec_MFAVerifyView:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/spec.MFAVerifyView'
+      message:
+        type: string
+    type: object
+  response.Response-spec_MeView:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/spec.MeView'
+      message:
+        type: string
+    type: object
+  response.Response-spec_RegisterView:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/spec.RegisterView'
+      message:
+        type: string
+    type: object
+  response.Response-spec_RevokeSessionsView:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/spec.RevokeSessionsView'
+      message:
+        type: string
+    type: object
+  response.Response-spec_SSOCallbackView:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/spec.SSOCallbackView'
+      message:
+        type: string
+    type: object
+  response.Response-spec_SSOExchangeView:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/spec.SSOExchangeView'
+      message:
+        type: string
+    type: object
+  response.Response-spec_SSOStartView:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/spec.SSOStartView'
+      message:
+        type: string
+    type: object
+  response.Response-spec_SecurityView:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/spec.SecurityView'
+      message:
+        type: string
+    type: object
+  response.Response-spec_TokenView:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/spec.TokenView'
+      message:
+        type: string
+    type: object
+  response.Response-spec_WhoCanView:
+    properties:
+      code:
+        type: integer
+      data:
+        $ref: '#/definitions/spec.WhoCanView'
+      message:
+        type: string
+    type: object
+  response.Response-string:
+    properties:
+      code:
+        type: integer
+      data:
+        type: string
+      message:
+        type: string
+    type: object
+  response.Role:
+    properties:
+      code:
+        type: string
+      data_scope:
+        type: integer
+      id:
+        type: integer
+      max_members:
+        type: integer
+      name:
+        type: string
+      parent:
+        type: string
+      requestable:
+        type: boolean
+      tenant_id:
+        type: integer
+    type: object
+  response.RoleConflict:
+    properties:
+      created_at:
+        type: string
+      created_by:
+        type: string
+      id:
+        type: integer
+      role_a:
+        type: string
+      role_b:
+        type: string
+      tenant_id:
+        type: integer
+    type: object
+  response.RoleGrant:
+    properties:
+      created_at:
+        type: string
+      expires_at:
+        type: string
+      granted_by:
+        type: string
+      id:
+        type: integer
+      role_code:
+        type: string
+      source:
+        description: direct | request
+        type: string
+      tenant_id:
+        type: integer
+      user_id:
+        type: string
+    type: object
+  response.Tenant:
+    properties:
+      code:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      mfa_required:
+        description: 租户强制 MFA
+        type: boolean
+      name:
+        type: string
+      plan_id:
+        type: integer
+      status:
+        description: 1启用 0停用
+        type: integer
+    type: object
+  response.User:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      kind:
+        description: user | service
+        type: string
+      status:
+        description: 1启用 0停用
+        type: integer
+      updated_at:
+        type: string
+      username:
+        type: string
+    type: object
+  spec.APIKeyCreateView:
+    properties:
+      info:
+        $ref: '#/definitions/entity.APIKey'
+      key:
+        type: string
+      notice:
+        type: string
+    type: object
+  spec.AccessReviewRow:
+    properties:
+      dept_id:
+        type: integer
+      direct_roles:
+        description: 含临时授权的角色
+        items:
+          type: string
+        type: array
+      effective_roles:
+        items:
+          type: string
+        type: array
+      kind:
+        type: string
+      temp_roles:
+        description: 其中带有效期的及到期时间
+        items:
+          $ref: '#/definitions/entity.RoleGrant'
+        type: array
+      user_id:
+        type: string
+      username:
+        type: string
+    type: object
+  spec.DataScopeView:
+    properties:
+      all:
+        type: boolean
+      dept_id:
+        type: integer
+      dept_ids:
+        items:
+          type: integer
+        type: array
+      self:
+        type: boolean
+      tenant_id:
+        type: integer
+      user_id:
+        type: string
+    type: object
+  spec.ExplainStage:
+    properties:
+      detail:
+        type: string
+      name:
+        type: string
+      ok:
+        type: boolean
+    type: object
+  spec.ExplainView:
+    properties:
+      allowed:
+        type: boolean
+      data_scope:
+        $ref: '#/definitions/spec.DataScopeView'
+      denied_at:
+        type: string
+      fields:
+        additionalProperties:
+          type: string
+        type: object
+      granted_by:
+        items:
+          type: string
+        type: array
+      hints:
+        items:
+          type: string
+        type: array
+      kind:
+        type: string
+      method:
+        type: string
+      path:
+        type: string
+      roles:
+        items:
+          $ref: '#/definitions/spec.RoleSource'
+        type: array
+      stages:
+        items:
+          $ref: '#/definitions/spec.ExplainStage'
+        type: array
+      tenant_id:
+        type: integer
+      user_id:
+        type: string
+      username:
+        type: string
+    type: object
+  spec.ExternalIdentityView:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: integer
+      last_login_at:
+        type: string
+      provider:
+        type: string
+      provider_name:
+        type: string
+    type: object
+  spec.FieldRuleInput:
+    properties:
+      field:
+        type: string
+      mask:
+        type: string
+      mode:
+        enum:
+        - show
+        - mask
+        - hide
+        type: string
+    required:
+    - field
+    - mode
+    type: object
+  spec.IdentityProviderInput:
+    properties:
+      allowed_domains:
+        items:
+          type: string
+        type: array
+      auth_url:
+        type: string
+      auto_create:
+        type: boolean
+      client_id:
+        type: string
+      client_secret:
+        type: string
+      code:
+        type: string
+      default_roles:
+        items:
+          type: string
+        type: array
+      dept_id:
+        type: integer
+      enabled:
+        type: boolean
+      issuer:
+        type: string
+      kind:
+        description: oidc | github
+        type: string
+      name:
+        type: string
+      scopes:
+        type: string
+      token_url:
+        type: string
+      userinfo_url:
+        type: string
+    type: object
+  spec.IdentityProviderView:
+    properties:
+      allowed_domains:
+        items:
+          type: string
+        type: array
+      auth_url:
+        type: string
+      auto_create:
+        type: boolean
+      callback_url:
+        description: 需要在 IdP 后台登记的回调地址
+        type: string
+      client_id:
+        type: string
+      code:
+        type: string
+      default_roles:
+        items:
+          type: string
+        type: array
+      dept_id:
+        type: integer
+      enabled:
+        type: boolean
+      has_secret:
+        type: boolean
+      id:
+        type: integer
+      issuer:
+        type: string
+      kind:
+        type: string
+      name:
+        type: string
+      scopes:
+        type: string
+      tenant_id:
+        type: integer
+      token_url:
+        type: string
+      userinfo_url:
+        type: string
+    type: object
+  spec.LinkTicketInput:
+    properties:
+      password:
+        type: string
+      provider:
+        type: string
+      redirect:
+        type: string
+      tenant:
+        type: string
+    required:
+    - provider
+    type: object
+  spec.LinkTicketView:
+    properties:
+      expires_in:
+        type: integer
+      start_url:
+        type: string
+    type: object
+  spec.LoginMFAInput:
+    properties:
+      code:
+        type: string
+      mfa_token:
+        type: string
+      remember_device:
+        description: '记住此设备 30 天: 之后在该设备上登录可跳过本步骤'
+        type: boolean
+    required:
+    - code
+    - mfa_token
+    type: object
+  spec.LoginView:
+    properties:
+      device_expires_at:
+        description: 受信任设备令牌过期时间
+        type: string
+      device_token:
+        description: 受信任设备令牌(签发或轮换), 只此一次, 客户端必须替换保存的旧值
+        type: string
+      mfa_required:
+        type: boolean
+      mfa_token:
+        type: string
+      must_change_password:
+        description: MustChangePassword 管理员重置过密码, 前端必须引导本人改密后才可正常使用。
+        type: boolean
+      tenant_id:
+        description: 0 = 尚未加入任何租户
+        type: integer
+      tenants:
+        items:
+          $ref: '#/definitions/entity.Tenant'
+        type: array
+      token:
+        type: string
+      trusted_device:
+        description: 受信任设备跳过了第二步(会话 mfa_at 仍为 0, 权限变更照样要步进验证)
+        type: boolean
+    type: object
+  spec.MFAConfirmInput:
+    properties:
+      code:
+        type: string
+    required:
+    - code
+    type: object
+  spec.MFAConfirmView:
+    properties:
+      notice:
+        type: string
+      recovery_codes:
+        items:
+          type: string
+        type: array
+      token:
+        type: string
+    type: object
+  spec.MFADisableInput:
+    properties:
+      code:
+        type: string
+      password:
+        type: string
+    required:
+    - code
+    - password
+    type: object
+  spec.MFAEnrollInput:
+    properties:
+      password:
+        type: string
+    required:
+    - password
+    type: object
+  spec.MFAEnrollView:
+    properties:
+      next:
+        type: string
+      otpauth_uri:
+        type: string
+      secret:
+        type: string
+    type: object
+  spec.MFARecoveryCodesView:
+    properties:
+      recovery_codes:
+        items:
+          type: string
+        type: array
+    type: object
+  spec.MFAStatusView:
+    properties:
+      enabled:
+        type: boolean
+      recovery_codes_left:
+        type: integer
+      step_up_minutes:
+        type: integer
+      tenant_requires_mfa:
+        type: boolean
+      verified_at:
+        description: 当前会话最近一次 MFA 验证时间(unix 秒), 0 = 未验证
+        type: integer
+    type: object
+  spec.MFAVerifyInput:
+    properties:
+      code:
+        type: string
+    required:
+    - code
+    type: object
+  spec.MFAVerifyView:
+    properties:
+      token:
+        type: string
+    type: object
+  spec.MeView:
+    properties:
+      data_scope:
+        $ref: '#/definitions/spec.DataScopeView'
+      menus:
+        items:
+          $ref: '#/definitions/spec.MenuNode'
+        type: array
+      perms:
+        items:
+          type: string
+        type: array
+      roles:
+        items:
+          type: string
+        type: array
+      tenant_id:
+        type: integer
+      tenants:
+        items:
+          $ref: '#/definitions/entity.Tenant'
+        type: array
+      user:
+        $ref: '#/definitions/entity.User'
+    type: object
+  spec.MemberView:
+    properties:
+      dept_id:
+        type: integer
+      display_name:
+        type: string
+      email:
+        description: 第三方登录创建的账号用户名是随机的, 靠它辨认
+        type: string
+      kind:
+        type: string
+      roles:
+        description: |-
+          Roles 由用例层从 Casbin 填充，不是 SQL 列；Scan 进本视图时须让 GORM 忽略，
+          否则 []string 无序列化器会报 unsupported data type。
+        items:
+          type: string
+        type: array
+      user_id:
+        type: string
+      username:
+        type: string
+    type: object
+  spec.MenuNode:
+    properties:
+      children:
+        items:
+          $ref: '#/definitions/spec.MenuNode'
+        type: array
+      component:
+        type: string
+      icon:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      parent_id:
+        type: integer
+      path:
+        type: string
+      perm:
+        type: string
+      sort:
+        type: integer
+      tenant_id:
+        type: integer
+      type:
+        type: integer
+      visible:
+        type: boolean
+    type: object
+  spec.RegisterView:
+    properties:
+      id:
+        type: string
+      username:
+        type: string
+    type: object
+  spec.ResetPasswordInput:
+    properties:
+      new_password:
+        maxLength: 72
+        minLength: 6
+        type: string
+    required:
+    - new_password
+    type: object
+  spec.RevokeSessionsView:
+    properties:
+      revoked:
+        type: integer
+    type: object
+  spec.RoleSource:
+    properties:
+      code:
+        type: string
+      expires_at:
+        type: string
+      from:
+        type: string
+      via:
+        description: direct | temp | inherited
+        type: string
+    type: object
+  spec.SSOCallbackView:
+    properties:
+      exchange_code:
+        type: string
+      linked:
+        type: boolean
+      new_account:
+        type: boolean
+    type: object
+  spec.SSOExchangeInput:
+    properties:
+      code:
+        type: string
+      device_token:
+        description: '可选: 受信任设备令牌, 跳过 MFA 第二步'
+        type: string
+    required:
+    - code
+    type: object
+  spec.SSOExchangeView:
+    properties:
+      device_expires_at:
+        description: 受信任设备令牌过期时间
+        type: string
+      device_token:
+        description: 受信任设备令牌(签发或轮换), 只此一次, 客户端必须替换保存的旧值
+        type: string
+      mfa_required:
+        type: boolean
+      mfa_token:
+        type: string
+      must_change_password:
+        description: MustChangePassword 管理员重置过密码, 前端必须引导本人改密后才可正常使用。
+        type: boolean
+      new_account:
+        type: boolean
+      sso:
+        type: boolean
+      tenant_id:
+        description: 0 = 尚未加入任何租户
+        type: integer
+      tenants:
+        items:
+          $ref: '#/definitions/entity.Tenant'
+        type: array
+      token:
+        type: string
+      trusted_device:
+        description: 受信任设备跳过了第二步(会话 mfa_at 仍为 0, 权限变更照样要步进验证)
+        type: boolean
+    type: object
+  spec.SSOProviderView:
+    properties:
+      code:
+        type: string
+      kind:
+        type: string
+      name:
+        type: string
+      tenant:
+        type: string
+    type: object
+  spec.SSOStartView:
+    properties:
+      url:
+        type: string
+    type: object
+  spec.SecurityView:
+    properties:
+      enrolled:
+        type: integer
+      members:
+        type: integer
+      members_without_mfa:
+        items:
+          type: string
+        type: array
+      mfa_required:
+        type: boolean
+    type: object
+  spec.SessionView:
+    properties:
+      created_at:
+        type: string
+      current:
+        description: 是否为当前设备
+        type: boolean
+      expires_at:
+        type: string
+      id:
+        type: string
+      ip:
+        type: string
+      label:
+        type: string
+      last_seen_at:
+        type: string
+      tenant_id:
+        type: integer
+      user_agent:
+        type: string
+    type: object
+  spec.SetSecurityInput:
+    properties:
+      mfa_required:
+        type: boolean
+    required:
+    - mfa_required
+    type: object
+  spec.TokenView:
+    properties:
+      tenant_id:
+        type: integer
+      token:
+        type: string
+    type: object
+  spec.TrustedDeviceView:
+    properties:
+      created_at:
+        type: string
+      expires_at:
+        type: string
+      id:
+        type: integer
+      ip:
+        type: string
+      label:
+        type: string
+      last_used_at:
+        type: string
+    type: object
+  spec.WhoCanRow:
+    properties:
+      kind:
+        type: string
+      user_id:
+        type: string
+      username:
+        type: string
+      via_roles:
+        items:
+          type: string
+        type: array
+    type: object
+  spec.WhoCanView:
+    properties:
+      plan_allows:
+        type: boolean
+      users:
+        items:
+          $ref: '#/definitions/spec.WhoCanRow'
+        type: array
+    type: object
+host: localhost:16888
+info:
+  contact: {}
+  description: Chatbot 后端 API 文档
+  title: Chatbot API
+  version: "1.0"
+paths:
+  /api/v1/access-requests:
+    get:
+      parameters:
+      - description: '按状态筛选: pending|approved|rejected|cancelled'
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_response_AccessRequest'
+      summary: 我的申请
+      tags:
+      - 权限自助
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 申请内容
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateRequestParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-response_AccessRequest'
+      summary: 申请临时角色
+      tags:
+      - 权限自助
+  /api/v1/access-requests/{id}:
+    delete:
+      parameters:
+      - description: 申请 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 撤销申请
+      tags:
+      - 权限自助
+  /api/v1/dicts/{code}/items:
+    get:
+      parameters:
+      - description: 字典编码
+        in: path
+        name: code
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_response_DictItem'
+      summary: 按编码读字典项
+      tags:
+      - 字典参数
+  /api/v1/login:
+    post:
+      consumes:
+      - application/json
+      description: 用户名+密码登录, token 绑定当前租户; 服务账号请用 API Key
+      parameters:
+      - description: 登录参数
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.LoginParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_LoginView'
+      summary: 用户登录
+      tags:
+      - 认证
+  /api/v1/login/mfa:
+    post:
+      consumes:
+      - application/json
+      description: 挑战令牌 + 验证码/恢复码兑换正式 token; 坏码返回 401(code=41004), 锁定返回 429(code=41005)
+      parameters:
+      - description: 挑战令牌与验证码
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/spec.LoginMFAInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_LoginView'
+      summary: 登录第二步(MFA)
+      tags:
+      - 认证
+  /api/v1/logout:
+    post:
+      description: 吊销当前设备会话; 升级前签发的旧令牌退回到全局吊销
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 登出当前设备
+      tags:
+      - 认证
+  /api/v1/logout/all:
+    post:
+      description: 全局吊销全部 token 与设备会话, 并吊销全部受信任设备
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 退出所有设备
+      tags:
+      - 认证
+  /api/v1/logs/operations:
+    get:
+      parameters:
+      - description: 页码
+        in: query
+        name: page
+        required: true
+        type: integer
+      - description: 每页数量
+        in: query
+        name: pageSize
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-response_ListPage-response_OperationRecord'
+      summary: 获取操作记录
+      tags:
+      - 用户
+  /api/v1/me:
+    get:
+      description: 返回账号、所属租户、当前租户内的角色/菜单/权限点/数据范围
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_MeView'
+      summary: 当前会话信息
+      tags:
+      - 认证
+  /api/v1/me/explain:
+    get:
+      description: 复刻鉴权判定顺序, 解释当前用户为何能/不能访问某接口
+      parameters:
+      - description: 路由模板, 如 /api/v1/biz/notes
+        in: query
+        name: path
+        required: true
+        type: string
+      - description: HTTP 方法
+        in: query
+        name: method
+        required: true
+        type: string
+      - description: 数据资源编码(查数据范围/字段权限时)
+        in: query
+        name: resource
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_ExplainView'
+      summary: 自助权限诊断
+      tags:
+      - 认证
+  /api/v1/me/identities:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_spec_ExternalIdentityView'
+      summary: 我的第三方账号绑定
+      tags:
+      - 认证-SSO
+  /api/v1/me/identities/{id}:
+    delete:
+      description: 无本地密码时不能解绑最后一个登录方式(否则账号再也登录不了), 返回 409(code=43010)
+      parameters:
+      - description: 绑定 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 解绑第三方账号
+      tags:
+      - 认证-SSO
+  /api/v1/me/identities/link-ticket:
+    post:
+      consumes:
+      - application/json
+      description: 票据 2 分钟有效; start_url 需浏览器整页跳转; 回调成功后回跳地址 fragment 带 linked=1
+      parameters:
+      - description: 提供方与身份确认
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/spec.LinkTicketInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_LinkTicketView'
+      summary: 发起绑定第三方账号
+      tags:
+      - 认证-SSO
+  /api/v1/me/mfa:
+    delete:
+      consumes:
+      - application/json
+      description: 需当前密码 + 验证码(或恢复码); 解除后全部受信任设备一并吊销
+      parameters:
+      - description: 密码与验证码
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/spec.MFADisableInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 解除 MFA
+      tags:
+      - 认证-MFA
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_MFAStatusView'
+      summary: 我的 MFA 状态
+      tags:
+      - 认证-MFA
+  /api/v1/me/mfa/confirm:
+    post:
+      consumes:
+      - application/json
+      description: 恢复码只展示这一次, 请立即保存; 返回的新 token 带新鲜 mfa_at, 10 分钟内可做权限变更
+      parameters:
+      - description: 验证码
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/spec.MFAConfirmInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_MFAConfirmView'
+      summary: 确认 MFA 绑定
+      tags:
+      - 认证-MFA
+  /api/v1/me/mfa/enroll:
+    post:
+      consumes:
+      - application/json
+      description: 需当前密码; 返回 Base32 密钥与 otpauth URI(前端渲染二维码), 还需 POST /me/mfa/confirm
+        确认
+      parameters:
+      - description: 当前密码
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/spec.MFAEnrollInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_MFAEnrollView'
+      summary: 发起 MFA 绑定
+      tags:
+      - 认证-MFA
+  /api/v1/me/mfa/recovery-codes:
+    post:
+      consumes:
+      - application/json
+      description: 恢复码只展示这一次, 请立即保存; 旧恢复码全部作废
+      parameters:
+      - description: 验证码或恢复码
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/spec.MFAVerifyInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_MFARecoveryCodesView'
+      summary: 重新生成 MFA 恢复码
+      tags:
+      - 认证-MFA
+  /api/v1/me/mfa/verify:
+    post:
+      consumes:
+      - application/json
+      description: 权限变更被 403(code=41000) 拒绝时, 先调本接口换新 token 再重放原请求; 会话仍然有效, 坏码返回 400
+        不是 401
+      parameters:
+      - description: 验证码或恢复码
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/spec.MFAVerifyInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_MFAVerifyView'
+      summary: MFA 步进验证
+      tags:
+      - 认证-MFA
+  /api/v1/me/password:
+    put:
+      consumes:
+      - application/json
+      description: 改密后旧 token 全部失效, 返回当前租户的新 token
+      parameters:
+      - description: 旧密码与新密码
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.ChangePasswordParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_TokenView'
+      summary: 修改密码
+      tags:
+      - 认证
+  /api/v1/me/profile:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-response_ProfileDetail'
+      summary: 获取个人资料
+      tags:
+      - 用户
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 资料字段
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateProfileParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 更新个人资料
+      tags:
+      - 用户
+  /api/v1/me/sessions:
+    delete:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_RevokeSessionsView'
+      summary: 踢掉其他所有设备
+      tags:
+      - 认证
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_spec_SessionView'
+      summary: 我的登录设备
+      tags:
+      - 认证
+  /api/v1/me/sessions/{id}:
+    delete:
+      parameters:
+      - description: 设备会话 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 踢掉某台登录设备
+      tags:
+      - 认证
+  /api/v1/me/trusted-devices:
+    delete:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 撤销全部受信任设备
+      tags:
+      - 认证-设备
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_spec_TrustedDeviceView'
+      summary: 我的受信任设备
+      tags:
+      - 认证-设备
+  /api/v1/me/trusted-devices/{id}:
+    delete:
+      parameters:
+      - description: 受信任设备 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 撤销某台受信任设备
+      tags:
+      - 认证-设备
+  /api/v1/params/{code}:
+    get:
+      parameters:
+      - description: 参数编码
+        in: path
+        name: code
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-response_ParamValue'
+      summary: 按编码读参数值
+      tags:
+      - 字典参数
+  /api/v1/public/ping:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-string'
+      summary: 公开探活
+      tags:
+      - 认证
+  /api/v1/rbac/access-requests:
+    get:
+      parameters:
+      - description: '状态筛选: pending | approved | rejected | cancelled'
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_response_AccessRequest'
+      summary: 申请列表(管理侧)
+      tags:
+      - RBAC-申请审批
+  /api/v1/rbac/access-requests/{id}/approve:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 申请 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 审批意见(可省略)
+        in: body
+        name: data
+        schema:
+          $ref: '#/definitions/request.DecideRequestParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 批准申请
+      tags:
+      - RBAC-申请审批
+  /api/v1/rbac/access-requests/{id}/reject:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 申请 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 审批意见(可省略)
+        in: body
+        name: data
+        schema:
+          $ref: '#/definitions/request.DecideRequestParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 拒绝申请
+      tags:
+      - RBAC-申请审批
+  /api/v1/rbac/access-review:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_spec_AccessReviewRow'
+      summary: 权限复核报表
+      tags:
+      - RBAC-诊断
+  /api/v1/rbac/api-keys/{id}:
+    delete:
+      parameters:
+      - description: 密钥 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 吊销密钥
+      tags:
+      - RBAC-服务账号
+  /api/v1/rbac/apis:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_response_API'
+      summary: API 资源列表
+      tags:
+      - RBAC-API
+  /api/v1/rbac/audit-logs:
+    get:
+      parameters:
+      - description: 每页数量(1-200, 默认 50)
+        in: query
+        name: limit
+        type: integer
+      - description: '游标: 返回比该 ID 更旧的记录'
+        in: query
+        name: before_id
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_response_AuditLog'
+      summary: 审计日志
+      tags:
+      - RBAC-审计
+  /api/v1/rbac/conflicts:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_response_RoleConflict'
+      summary: 互斥规则列表
+      tags:
+      - RBAC-职责分离
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 互斥角色对
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.ConflictParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-response_RoleConflict'
+      summary: 新增互斥规则
+      tags:
+      - RBAC-职责分离
+  /api/v1/rbac/conflicts/{id}:
+    delete:
+      parameters:
+      - description: 规则 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 删除互斥规则
+      tags:
+      - RBAC-职责分离
+  /api/v1/rbac/depts:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_response_Dept'
+      summary: 部门列表
+      tags:
+      - RBAC-部门
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 部门定义
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateDeptParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-response_Dept'
+      summary: 创建部门
+      tags:
+      - RBAC-部门
+  /api/v1/rbac/depts/{id}:
+    delete:
+      parameters:
+      - description: 部门 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 删除部门
+      tags:
+      - RBAC-部门
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 部门 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 变更字段
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateDeptParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 更新部门
+      tags:
+      - RBAC-部门
+  /api/v1/rbac/dict-items/{id}:
+    delete:
+      parameters:
+      - description: 字典项 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 删除字典项
+      tags:
+      - RBAC-字典
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 字典项 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 变更字段
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.DictItemBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-response_DictItem'
+      summary: 修改字典项
+      tags:
+      - RBAC-字典
+  /api/v1/rbac/dicts:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_response_DictType'
+      summary: 字典类型列表
+      tags:
+      - RBAC-字典
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 字典类型
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.DictTypeBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-response_DictType'
+      summary: 新建字典类型
+      tags:
+      - RBAC-字典
+  /api/v1/rbac/dicts/{id}:
+    delete:
+      parameters:
+      - description: 字典类型 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 删除字典类型
+      tags:
+      - RBAC-字典
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 字典类型 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 变更字段
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.DictTypeBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-response_DictType'
+      summary: 修改字典类型
+      tags:
+      - RBAC-字典
+  /api/v1/rbac/dicts/{id}/items:
+    get:
+      parameters:
+      - description: 字典类型 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_response_DictItem'
+      summary: 字典项列表
+      tags:
+      - RBAC-字典
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 字典类型 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 字典项
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.DictItemBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-response_DictItem'
+      summary: 新建字典项
+      tags:
+      - RBAC-字典
+  /api/v1/rbac/explain:
+    get:
+      parameters:
+      - description: 被诊断的用户 ID
+        in: query
+        name: user_id
+        required: true
+        type: string
+      - description: 路由模板, 如 /api/v1/biz/notes
+        in: query
+        name: path
+        required: true
+        type: string
+      - description: HTTP 方法
+        in: query
+        name: method
+        required: true
+        type: string
+      - description: 数据资源编码(诊断数据范围/字段权限时传)
+        in: query
+        name: resource
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_ExplainView'
+      summary: 权限诊断(管理侧)
+      tags:
+      - RBAC-诊断
+  /api/v1/rbac/grants:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_response_RoleGrant'
+      summary: 临时授权列表
+      tags:
+      - RBAC-临时授权
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 用户/角色/到期时间
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateGrantParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-response_RoleGrant'
+      summary: 授予临时角色
+      tags:
+      - RBAC-临时授权
+  /api/v1/rbac/grants/{id}:
+    delete:
+      parameters:
+      - description: 授权 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 撤销临时授权
+      tags:
+      - RBAC-临时授权
+  /api/v1/rbac/identity-providers:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_spec_IdentityProviderView'
+      summary: 第三方登录提供方清单
+      tags:
+      - RBAC-SSO
+    post:
+      consumes:
+      - application/json
+      description: 仅 rbac_admin; /api/v1/system/identity-providers 为平台级(不能配角色/部门);
+        密钥只写不读
+      parameters:
+      - description: 提供方配置(client_secret 必填)
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/spec.IdentityProviderInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_IdentityProviderView'
+      summary: 创建第三方登录提供方
+      tags:
+      - RBAC-SSO
+  /api/v1/rbac/identity-providers/{id}:
+    delete:
+      description: 仅 rbac_admin; 已有账号绑定的提供方不能删除(会让只靠它登录的人进不来), 请改为停用, 409(code=43011)
+      parameters:
+      - description: 提供方 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 删除第三方登录提供方
+      tags:
+      - RBAC-SSO
+    put:
+      consumes:
+      - application/json
+      description: 仅 rbac_admin; 省略字段保持现值; code 不可改; client_secret 省略=不改密钥
+      parameters:
+      - description: 提供方 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 要变更的字段
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/spec.IdentityProviderInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_IdentityProviderView'
+      summary: 更新第三方登录提供方
+      tags:
+      - RBAC-SSO
+  /api/v1/rbac/members:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_spec_MemberView'
+      summary: 租户成员列表
+      tags:
+      - RBAC-成员
+    post:
+      consumes:
+      - application/json
+      description: 按用户名把已注册账号加入当前租户, 返回其用户 ID
+      parameters:
+      - description: 用户名与部门
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.AddMemberParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 添加成员
+      tags:
+      - RBAC-成员
+  /api/v1/rbac/members/{id}:
+    delete:
+      parameters:
+      - description: 用户 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 移除成员
+      tags:
+      - RBAC-成员
+  /api/v1/rbac/members/{id}/dept:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 用户 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 目标部门
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.SetMemberDeptParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 调整成员部门
+      tags:
+      - RBAC-成员
+  /api/v1/rbac/members/{id}/mfa:
+    delete:
+      description: 仅限只属于本租户的账号; 跨租户账号需平台管理员处理; 重置即吊销其全部会话与受信任设备
+      parameters:
+      - description: 成员用户 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 重置成员 MFA
+      tags:
+      - RBAC-安全
+  /api/v1/rbac/members/{id}/password:
+    put:
+      consumes:
+      - application/json
+      description: 仅限只属于本租户的账号; 跨租户账号需平台管理员处理; 重置即吊销其全部会话与受信任设备, 本人下次登录必须改密
+      parameters:
+      - description: 成员用户 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 新密码
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/spec.ResetPasswordInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 重置成员密码
+      tags:
+      - RBAC-安全
+  /api/v1/rbac/members/{id}/sessions:
+    delete:
+      parameters:
+      - description: 成员用户 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 成员全部下线
+      tags:
+      - RBAC-成员
+    get:
+      parameters:
+      - description: 成员用户 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_spec_SessionView'
+      summary: 成员的登录设备
+      tags:
+      - RBAC-成员
+  /api/v1/rbac/menus:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_response_Menu'
+      summary: 菜单列表
+      tags:
+      - RBAC-菜单
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 菜单定义
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateMenuParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-response_Menu'
+      summary: 创建菜单
+      tags:
+      - RBAC-菜单
+  /api/v1/rbac/menus/{id}:
+    delete:
+      parameters:
+      - description: 菜单 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 删除菜单
+      tags:
+      - RBAC-菜单
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 菜单 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 变更字段
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateMenuParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 更新菜单
+      tags:
+      - RBAC-菜单
+  /api/v1/rbac/params:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_response_Param'
+      summary: 参数列表
+      tags:
+      - RBAC-参数
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 参数
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.ParamBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-response_Param'
+      summary: 新建参数
+      tags:
+      - RBAC-参数
+  /api/v1/rbac/params/{id}:
+    delete:
+      parameters:
+      - description: 参数 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 删除参数
+      tags:
+      - RBAC-参数
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 参数 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 变更字段
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.ParamBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-response_Param'
+      summary: 修改参数
+      tags:
+      - RBAC-参数
+  /api/v1/rbac/roles:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_response_Role'
+      summary: 角色列表
+      tags:
+      - RBAC-角色
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 角色定义
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateRoleParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-response_Role'
+      summary: 创建角色
+      tags:
+      - RBAC-角色
+  /api/v1/rbac/roles/{code}:
+    delete:
+      parameters:
+      - description: 角色 code
+        in: path
+        name: code
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 删除角色
+      tags:
+      - RBAC-角色
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 角色 code
+        in: path
+        name: code
+        required: true
+        type: string
+      - description: 变更字段
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateRoleParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 更新角色
+      tags:
+      - RBAC-角色
+  /api/v1/rbac/roles/{code}/apis:
+    get:
+      parameters:
+      - description: 角色 code
+        in: path
+        name: code
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_array_string'
+      summary: 角色已授权 API
+      tags:
+      - RBAC-角色
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 角色 code
+        in: path
+        name: code
+        required: true
+        type: string
+      - description: API ID 列表
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.IDsParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 设置角色 API 授权
+      tags:
+      - RBAC-角色
+  /api/v1/rbac/roles/{code}/data-scope:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 角色 code
+        in: path
+        name: code
+        required: true
+        type: string
+      - description: 范围与部门集合
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.RoleDataScopeParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 设置角色数据范围
+      tags:
+      - RBAC-角色
+  /api/v1/rbac/roles/{code}/fields:
+    get:
+      parameters:
+      - description: 角色 code
+        in: path
+        name: code
+        required: true
+        type: string
+      - description: 资源编码, 空 = 全部
+        in: query
+        name: resource
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_response_FieldRule'
+      summary: 角色字段规则
+      tags:
+      - RBAC-字段权限
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 角色 code
+        in: path
+        name: code
+        required: true
+        type: string
+      - description: 资源与规则列表
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.SetRoleFieldsParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 设置角色字段规则
+      tags:
+      - RBAC-字段权限
+  /api/v1/rbac/roles/{code}/limits:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 角色 code
+        in: path
+        name: code
+        required: true
+        type: string
+      - description: 人数上限
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.RoleLimitsParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 设置角色人数上限
+      tags:
+      - RBAC-角色
+  /api/v1/rbac/roles/{code}/menus:
+    get:
+      parameters:
+      - description: 角色 code
+        in: path
+        name: code
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_uint'
+      summary: 角色已授权菜单
+      tags:
+      - RBAC-角色
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 角色 code
+        in: path
+        name: code
+        required: true
+        type: string
+      - description: 菜单 ID 列表
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.IDsParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 设置角色菜单授权
+      tags:
+      - RBAC-角色
+  /api/v1/rbac/roles/{code}/requestable:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 角色 code
+        in: path
+        name: code
+        required: true
+        type: string
+      - description: 是否开放申请
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.RoleRequestableParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 开放/关闭角色申请
+      tags:
+      - RBAC-角色
+  /api/v1/rbac/security:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_SecurityView'
+      summary: 租户安全总览
+      tags:
+      - RBAC-安全
+    put:
+      consumes:
+      - application/json
+      description: 开启后未绑定 MFA 的成员做权限变更会被 403(code=41001) 拒绝; 开启者本人必须已绑定
+      parameters:
+      - description: 强制开关
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/spec.SetSecurityInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 开关租户强制 MFA
+      tags:
+      - RBAC-安全
+  /api/v1/rbac/service-accounts:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_spec_MemberView'
+      summary: 服务账号列表
+      tags:
+      - RBAC-服务账号
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 名称/部门/角色
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateServiceAccountParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-response_User'
+      summary: 创建服务账号
+      tags:
+      - RBAC-服务账号
+  /api/v1/rbac/service-accounts/{id}:
+    delete:
+      parameters:
+      - description: 服务账号用户 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 删除服务账号
+      tags:
+      - RBAC-服务账号
+  /api/v1/rbac/service-accounts/{id}/keys:
+    get:
+      parameters:
+      - description: 服务账号用户 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_response_APIKey'
+      summary: 密钥列表
+      tags:
+      - RBAC-服务账号
+    post:
+      consumes:
+      - application/json
+      description: 明文密钥仅本次返回, 请立即保存; 服务端只存哈希
+      parameters:
+      - description: 服务账号用户 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 名称/有效期/来源网段
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateAPIKeyParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_APIKeyCreateView'
+      summary: 创建密钥
+      tags:
+      - RBAC-服务账号
+  /api/v1/rbac/service-accounts/{id}/status:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 服务账号用户 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: '状态: 1启用 0禁用'
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.SetStatusParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 启停服务账号
+      tags:
+      - RBAC-服务账号
+  /api/v1/rbac/users:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 账号与角色
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateUserParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-response_User'
+      summary: 开账号并加入租户
+      tags:
+      - RBAC-成员
+  /api/v1/rbac/users/{id}/roles:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 用户 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 角色 code 列表
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.SetUserRolesParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 设置用户角色
+      tags:
+      - RBAC-成员
+  /api/v1/rbac/who-can:
+    get:
+      parameters:
+      - description: 路由模板
+        in: query
+        name: path
+        required: true
+        type: string
+      - description: HTTP 方法
+        in: query
+        name: method
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_WhoCanView'
+      summary: 接口访问反查
+      tags:
+      - RBAC-诊断
+  /api/v1/register:
+    post:
+      consumes:
+      - application/json
+      description: 注册全局账号(用户名+密码), 注册后需租户管理员加为成员
+      parameters:
+      - description: 注册参数
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.RegisterParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_RegisterView'
+      summary: 用户注册
+      tags:
+      - 认证
+  /api/v1/requestable-roles:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_response_Role'
+      summary: 可申请的角色
+      tags:
+      - 权限自助
+  /api/v1/sso/callback:
+    get:
+      description: 由 IdP 回跳访问, 前端不直接调用; 结果经 fragment 传给回跳页, 再用 exchange_code 换会话
+      parameters:
+      - description: 授权 state
+        in: query
+        name: state
+        required: true
+        type: string
+      - description: 授权码
+        in: query
+        name: code
+        type: string
+      - description: IdP 返回的错误
+        in: query
+        name: error
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_SSOCallbackView'
+        "302":
+          description: 回跳前端(fragment 携带 exchange_code / linked=1 / error)
+      summary: 第三方登录回调
+      tags:
+      - 认证-SSO
+  /api/v1/sso/exchange:
+    post:
+      consumes:
+      - application/json
+      description: exchange_code 单次有效; device_token 可选(受信任设备跳过 MFA 第二步, 令牌每次使用轮换)
+      parameters:
+      - description: 一次性 exchange_code
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/spec.SSOExchangeInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_SSOExchangeView'
+      summary: 兑换第三方登录会话
+      tags:
+      - 认证-SSO
+  /api/v1/sso/providers:
+    get:
+      parameters:
+      - description: 租户 code(带上则附加该租户的提供方)
+        in: query
+        name: tenant
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_spec_SSOProviderView'
+      summary: 第三方登录提供方清单
+      tags:
+      - 认证-SSO
+  /api/v1/sso/start/{provider}:
+    get:
+      description: 浏览器整页访问本接口(不能走 XHR, 回调需要浏览器带上 Cookie); redirect 必须是白名单内的前端地址
+      parameters:
+      - description: 提供方 code
+        in: path
+        name: provider
+        required: true
+        type: string
+      - description: 租户 code(租户级提供方必填)
+        in: query
+        name: tenant
+        type: string
+      - description: 登录完成后的回跳地址(白名单校验)
+        in: query
+        name: redirect
+        type: string
+      - description: 绑定票据(已登录用户绑定外部身份时由 link-ticket 签发)
+        in: query
+        name: link
+        type: string
+      - description: 传 1 返回 JSON 而不是 302
+        in: query
+        name: json
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_SSOStartView'
+        "302":
+          description: 跳转到 IdP 授权页
+      summary: 发起第三方登录
+      tags:
+      - 认证-SSO
+  /api/v1/switch-tenant:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 目标租户
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.SwitchTenantParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-spec_TokenView'
+      summary: 切换当前租户
+      tags:
+      - 认证
+  /api/v1/system/apis/{id}:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: API ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 分组与备注
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateAPIParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 维护 API 资源
+      tags:
+      - System-API
+  /api/v1/system/plans:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_response_Plan'
+      summary: 套餐列表
+      tags:
+      - System-套餐
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 套餐定义
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreatePlanParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-response_Plan'
+      summary: 创建套餐
+      tags:
+      - System-套餐
+  /api/v1/system/plans/{id}/apis:
+    get:
+      parameters:
+      - description: 套餐 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_uint'
+      summary: 套餐已授权 API
+      tags:
+      - System-套餐
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 套餐 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: API ID 列表
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.IDsParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 设置套餐 API
+      tags:
+      - System-套餐
+  /api/v1/system/tenants:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-array_response_Tenant'
+      summary: 租户列表
+      tags:
+      - System-租户
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 租户定义与首任管理员
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateTenantParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-response_Tenant'
+      summary: 创建租户
+      tags:
+      - System-租户
+  /api/v1/system/tenants/{id}:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 租户 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 变更字段
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateTenantParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 更新租户
+      tags:
+      - System-租户
+  /api/v1/system/tenants/{id}/plan:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 租户 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 套餐 ID
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.TenantPlanParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 设置租户套餐
+      tags:
+      - System-租户
+  /api/v1/system/tenants/{id}/security:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 租户 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 强制开关
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/spec.SetSecurityInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 平台开关租户强制 MFA
+      tags:
+      - 系统-安全
+  /api/v1/system/users/{id}/mfa:
+    delete:
+      description: 重置即吊销其全部会话与受信任设备; 本人账号请走 DELETE /me/mfa
+      parameters:
+      - description: 用户 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 平台重置用户 MFA
+      tags:
+      - 系统-安全
+  /api/v1/system/users/{id}/password:
+    put:
+      consumes:
+      - application/json
+      description: 重置即吊销其全部会话与受信任设备, 本人下次登录必须改密; 本人账号请走 PUT /me/password
+      parameters:
+      - description: 用户 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 新密码
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/spec.ResetPasswordInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 平台重置用户密码
+      tags:
+      - 系统-安全
+  /api/v1/system/users/{id}/status:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 用户 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: '状态: 1启用 0禁用'
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.SetStatusParams'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response-any'
+      summary: 启停账号
+      tags:
+      - System-账号
+swagger: "2.0"

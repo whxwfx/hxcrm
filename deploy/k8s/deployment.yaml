@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hxgoai
+  namespace: hxgoai
+  labels: { app: hxgoai }
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels: { app: hxgoai }
+  template:
+    metadata:
+      labels: { app: hxgoai }
+    spec:
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: { matchLabels: { app: hxgoai } }
+      containers:
+        - name: hxgoai
+          image: registry.example.com/hxgoai:latest
+          args: ["../../config/data"]
+          ports:
+            - { name: http, containerPort: 8080 }
+            - { name: metrics, containerPort: 9090 }
+          envFrom:
+            - configMapRef: { name: hxgoai-config }
+            - secretRef: { name: hxgoai-secrets }
+          startupProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 3
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            # memory: Go 运行时 + Argon2（PASSWORD_ARGON2_CONCURRENCY × 64 MiB）+ 授权快照 + 连接
+            requests: { cpu: 500m, memory: 512Mi }
+            limits: { memory: 1Gi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - { name: logs, mountPath: /app/logs }
+            - { name: uploads, mountPath: /app/uploads }
+            - { name: tmp, mountPath: /tmp }
+            - { name: config, mountPath: /app/config/data }
+      volumes:
+        - { name: logs, emptyDir: {} }
+        - { name: uploads, emptyDir: {} }
+        - { name: tmp, emptyDir: {} }
+        - { name: config, emptyDir: {} }

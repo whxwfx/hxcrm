@@ -1,0 +1,17 @@
+global:
+  scrape_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: hxgoai
+    metrics_path: /metrics
+    # release 模式监听非回环地址时，应用要求 Authorization: Bearer <METRICS_TOKEN>。
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/metrics_token
+    static_configs:
+      - targets: ["host.docker.internal:19090"]
+        labels:
+          service: hxgoai

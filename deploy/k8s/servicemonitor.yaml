@@ -1,0 +1,15 @@
+# 需要 Prometheus Operator。Bearer 令牌与 METRICS_TOKEN 相同（在本命名空间创建 Secret）。
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: hxgoai
+  namespace: hxgoai
+spec:
+  selector:
+    matchLabels: { app: hxgoai, role: metrics }
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 30s
+      authorization:
+        credentials: { name: hxgoai-metrics-token, key: token }

@@ -1,0 +1,29 @@
+# 默认拒绝，再只放开服务需要的流量。按集群改命名空间，以及数据库、缓存、对象存储的目的地址。
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: hxgoai
+  namespace: hxgoai
+spec:
+  podSelector:
+    matchLabels: { app: hxgoai }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: ingress-nginx } }
+      ports: [{ port: 8080, protocol: TCP }]
+    - from:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: monitoring } }
+      ports: [{ port: 9090, protocol: TCP }]
+  egress:
+    - to:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } }
+      ports: [{ port: 53, protocol: UDP }, { port: 53, protocol: TCP }]
+    - to:
+        - ipBlock: { cidr: 10.0.0.0/8 }
+      ports: [{ port: 5432, protocol: TCP }, { port: 6379, protocol: TCP }, { port: 9000, protocol: TCP }]
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16]
+      ports: [{ port: 443, protocol: TCP }, { port: 587, protocol: TCP }, { port: 465, protocol: TCP }]

@@ -1,0 +1,36 @@
+# ##############################################
+# 宝塔 / Debian 宿主机用的后端二进制
+# 构建上下文为仓库根目录:
+#   bash deploy/docker/build-host.sh
+# 或在仓库根目录:
+#   docker build --platform linux/amd64 \
+#     -f deploy/docker/Dockerfile.host -t hxgoai-host .
+#
+# 上下文必须是仓库根目录。在 deploy/docker 里把上下文设成 .
+# 会报 "/go.sum": not found，镜像不会生成。
+#
+# 与 Dockerfile 的区别: 这里打出静态链接的 linux/amd64 二进制，
+# 可在 Debian 13 (trixie) x86_64 上直接运行。
+# 平台锁死 linux/amd64，避免在 Apple Silicon 上打出 aarch64。
+# SQLite 驱动已关闭，主程序不链接 mattn/go-sqlite3，这里用 CGO_ENABLED=0。
+# ##############################################
+
+FROM golang:1.27.5-bookworm AS builder
+
+WORKDIR /src
+
+# 模块下载走七牛云代理。sum.golang.org 在国内经常超时，校验和改走国内镜像。
+ENV GOPROXY=https://goproxy.cn,direct \
+    GOSUMDB=sum.golang.google.cn
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+    go build -trimpath -ldflags="-s -w" -o /out/hxgoai ./cmd/app
+
+# 只保留二进制，方便 docker cp /out/hxgoai
+FROM debian:bookworm-slim
+COPY --from=builder /out/hxgoai /out/hxgoai

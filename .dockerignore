@@ -1,0 +1,43 @@
+# 版本控制
+.git
+.gitignore
+
+# 依赖目录（任意层级）
+**/node_modules
+
+# 前端其他子项目（frontend/web 源码保留，供 frontend.Dockerfile 构建）
+frontend/flutter_application
+frontend/miniapp
+
+# 遗留目录
+web
+
+# 运行时凭证只通过挂载或环境变量提供
+config/data
+config/keys
+**/*.env
+**/.env*
+**/*.pem
+**/*.key
+
+# 本地运行产物
+logs
+uploads
+*.log
+*.db
+
+# 部署与文档
+deploy
+docs
+scripts
+nginx
+*.md
+
+# 编辑器/系统文件
+.idea
+.vscode
+*.code-workspace
+.DS_Store
+
+# 测试
+test
